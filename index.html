@@ -468,7 +468,7 @@ function update(dt, t) {
 
   // Steering: seed seeks the finger softly, wind pushes always
   const wa = flowAngle(seed.x, seed.y, t);
-  const windPow = 26;
+  const windPow = 34;
   let ax = Math.cos(wa) * windPow;
   let ay = Math.sin(wa) * windPow * 0.7 - 6; // slight lift
 
@@ -476,7 +476,7 @@ function update(dt, t) {
     const dx = pointer.x - seed.x;
     const dy = pointer.y - seed.y;
     const d = Math.hypot(dx, dy) || 1;
-    const pull = clamp(d * 2.2, 0, 240);
+    const pull = clamp(d * 3.2, 0, 340);
     ax += (dx / d) * pull;
     ay += (dy / d) * pull;
   }
@@ -485,8 +485,8 @@ function update(dt, t) {
   seed.vy += ay * dt;
   const damp = Math.pow(0.32, dt);
   seed.vx *= damp; seed.vy *= damp;
-  seed.x += seed.vx * dt * 4.4;
-  seed.y += seed.vy * dt * 4.4;
+  seed.x += seed.vx * dt * 6.2;
+  seed.y += seed.vy * dt * 6.2;
 
   // Soft edges
   const m = 14;
@@ -506,15 +506,15 @@ function update(dt, t) {
 
   // Lights
   spawnTimer -= dt;
-  if (spawnTimer <= 0 && lights.length < 9) {
+  if (spawnTimer <= 0 && lights.length < 11) {
     spawnLight(false);
-    spawnTimer = rnd(0.5, 1.2);
+    spawnTimer = rnd(0.35, 0.9);
   }
   for (let i = lights.length - 1; i >= 0; i--) {
     const L = lights[i];
     const a = flowAngle(L.x, L.y, t);
-    L.x += Math.cos(a) * L.drift * dt * 18;
-    L.y += (Math.sin(a) * 0.5 + 0.55) * L.drift * dt * 22;
+    L.x += Math.cos(a) * L.drift * dt * 26;
+    L.y += (Math.sin(a) * 0.5 + 0.55) * L.drift * dt * 30;
     if (L.y > H + 40 || L.x < -40 || L.x > W + 40) { lights.splice(i, 1); continue; }
     const d = Math.hypot(L.x - seed.x, L.y - seed.y);
     if (d < L.r + 17) {
@@ -568,8 +568,8 @@ function draw(t) {
   for (const s of windStreaks) {
     const a = flowAngle(s.x, s.y, t);
     s.px = s.x; s.py = s.y;
-    s.x += Math.cos(a) * 1.6;
-    s.y += Math.sin(a) * 1.1 + 0.5;
+    s.x += Math.cos(a) * 2.3;
+    s.y += Math.sin(a) * 1.6 + 0.7;
     s.life += 0.008;
     if (s.x < -10 || s.x > W + 10 || s.y > H + 10 || s.y < -10 || s.life > 1) {
       s.x = rnd(0, W); s.y = rnd(-20, H); s.life = 0;
