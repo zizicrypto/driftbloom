@@ -1,0 +1,693 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#171530">
+<title>Drift Bloom</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    width: 100%; height: 100%;
+    overflow: hidden;
+    background: #171530;
+    touch-action: none;
+    overscroll-behavior: none;
+    font-family: 'Avenir Next', 'Segoe UI', system-ui, sans-serif;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  #game { position: fixed; inset: 0; display: block; }
+  .ui {
+    position: fixed; inset: 0;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    color: #fdf6ff;
+    text-align: center;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.6s ease;
+  }
+  .ui.visible { opacity: 1; pointer-events: auto; }
+  .title {
+    font-size: clamp(38px, 11vw, 64px);
+    font-weight: 200;
+    letter-spacing: 0.32em;
+    text-indent: 0.32em;
+    text-shadow: 0 0 30px rgba(255, 190, 255, 0.55);
+  }
+  .tagline {
+    margin-top: 10px;
+    font-size: 13px;
+    letter-spacing: 0.28em;
+    text-indent: 0.28em;
+    opacity: 0.65;
+    font-weight: 300;
+  }
+  .garden-line {
+    margin-top: 34px;
+    font-size: 14px;
+    letter-spacing: 0.1em;
+    opacity: 0.8;
+    font-weight: 300;
+    line-height: 1.9;
+  }
+  .hint {
+    margin-top: 46px;
+    font-size: 14px;
+    letter-spacing: 0.22em;
+    text-indent: 0.22em;
+    opacity: 0.85;
+    animation: breathe 2.6s ease-in-out infinite;
+    font-weight: 300;
+  }
+  @keyframes breathe {
+    0%, 100% { opacity: 0.35; }
+    50% { opacity: 0.95; }
+  }
+  .score-big {
+    font-size: clamp(54px, 16vw, 92px);
+    font-weight: 100;
+    letter-spacing: 0.06em;
+    text-shadow: 0 0 40px rgba(255, 200, 255, 0.5);
+  }
+  .score-label {
+    font-size: 12px;
+    letter-spacing: 0.34em;
+    text-indent: 0.34em;
+    opacity: 0.6;
+    margin-bottom: 8px;
+  }
+  .stats {
+    margin-top: 26px;
+    font-size: 14px;
+    line-height: 2.1;
+    font-weight: 300;
+    letter-spacing: 0.08em;
+    opacity: 0.9;
+  }
+  .stats .gold { color: #ffd98a; text-shadow: 0 0 14px rgba(255, 210, 120, 0.6); }
+  .stats .best { color: #b9f3ff; }
+  .btn {
+    margin-top: 40px;
+    padding: 15px 52px;
+    border: 1px solid rgba(255, 240, 255, 0.5);
+    border-radius: 999px;
+    background: rgba(255, 240, 255, 0.08);
+    color: #fdf6ff;
+    font-size: 14px;
+    letter-spacing: 0.3em;
+    text-indent: 0.3em;
+    font-weight: 300;
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    cursor: pointer;
+    pointer-events: auto;
+  }
+  .btn:active { background: rgba(255, 240, 255, 0.22); transform: scale(0.97); }
+  #hud {
+    position: fixed;
+    top: calc(14px + env(safe-area-inset-top));
+    left: 0; right: 0;
+    display: flex;
+    justify-content: space-between;
+    padding: 0 22px;
+    color: #fdf6ff;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.5s ease;
+    font-weight: 300;
+  }
+  #hud.visible { opacity: 1; }
+  #hudScore { font-size: 26px; letter-spacing: 0.06em; text-shadow: 0 0 16px rgba(255,200,255,0.45); }
+  #hudTime { font-size: 26px; letter-spacing: 0.06em; opacity: 0.85; }
+  #combo {
+    position: fixed;
+    top: calc(58px + env(safe-area-inset-top));
+    left: 0; right: 0;
+    text-align: center;
+    color: #ffe9b0;
+    font-size: 17px;
+    letter-spacing: 0.24em;
+    text-indent: 0.24em;
+    font-weight: 400;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.25s ease;
+    text-shadow: 0 0 18px rgba(255, 215, 130, 0.7);
+  }
+  #combo.visible { opacity: 1; }
+  .newflower { color: #ffd98a; }
+</style>
+</head>
+<body>
+<canvas id="game"></canvas>
+
+<div id="hud">
+  <div id="hudScore">0</div>
+  <div id="hudTime">75</div>
+</div>
+<div id="combo"></div>
+
+<div id="menu" class="ui visible">
+  <div class="title">DRIFT BLOOM</div>
+  <div class="tagline">EVERY RUN GROWS YOUR GARDEN</div>
+  <div class="garden-line" id="gardenStats"></div>
+  <div class="hint">TOUCH AND HOLD TO DRIFT</div>
+</div>
+
+<div id="end" class="ui">
+  <div class="score-label">SCORE</div>
+  <div class="score-big" id="endScore">0</div>
+  <div class="stats" id="endStats"></div>
+  <button class="btn" id="againBtn">DRIFT AGAIN</button>
+</div>
+
+<script>
+(() => {
+'use strict';
+
+// ---------- Setup ----------
+const canvas = document.getElementById('game');
+const ctx = canvas.getContext('2d');
+let W = 0, H = 0, DPR = 1;
+
+function resize() {
+  DPR = Math.min(window.devicePixelRatio || 1, 2);
+  W = window.innerWidth;
+  H = window.innerHeight;
+  canvas.width = W * DPR;
+  canvas.height = H * DPR;
+  canvas.style.width = W + 'px';
+  canvas.style.height = H + 'px';
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+}
+window.addEventListener('resize', resize);
+resize();
+
+// ---------- Persistent garden ----------
+const store = {
+  load() {
+    try {
+      return JSON.parse(localStorage.getItem('driftbloom') || '{}');
+    } catch (e) { return {}; }
+  },
+  save(d) {
+    try { localStorage.setItem('driftbloom', JSON.stringify(d)); } catch (e) {}
+  }
+};
+let saved = store.load();
+saved.garden = saved.garden || 0;
+saved.golden = saved.golden || 0;
+saved.best = saved.best || 0;
+saved.runs = saved.runs || 0;
+
+// ---------- Audio (reactive pentatonic) ----------
+let AC = null, master = null;
+const PENTA = [0, 3, 5, 7, 10, 12, 15, 17];
+const BASE_FREQ = 392; // G4
+
+function initAudio() {
+  if (AC) return;
+  try {
+    AC = new (window.AudioContext || window.webkitAudioContext)();
+    master = AC.createGain();
+    master.gain.value = 0.5;
+    master.connect(AC.destination);
+    padDrone();
+  } catch (e) { AC = null; }
+}
+
+function padDrone() {
+  if (!AC) return;
+  const g = AC.createGain();
+  g.gain.value = 0;
+  g.connect(master);
+  [98, 147, 196].forEach((f, i) => {
+    const o = AC.createOscillator();
+    o.type = 'sine';
+    o.frequency.value = f;
+    const og = AC.createGain();
+    og.gain.value = 0.05 - i * 0.012;
+    o.connect(og); og.connect(g);
+    o.start();
+  });
+  g.gain.linearRampToValueAtTime(1, AC.currentTime + 3);
+}
+
+function note(stepIndex, golden) {
+  if (!AC || AC.state !== 'running') return;
+  const t = AC.currentTime;
+  const semis = PENTA[stepIndex % PENTA.length] + 12 * Math.floor(stepIndex / PENTA.length);
+  const f = BASE_FREQ * Math.pow(2, semis / 12);
+  const o = AC.createOscillator();
+  o.type = golden ? 'triangle' : 'sine';
+  o.frequency.value = f;
+  const g = AC.createGain();
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.exponentialRampToValueAtTime(golden ? 0.34 : 0.22, t + 0.02);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + (golden ? 1.6 : 1.1));
+  o.connect(g); g.connect(master);
+  o.start(t);
+  o.stop(t + 1.8);
+  if (golden) {
+    const o2 = AC.createOscillator();
+    o2.type = 'sine';
+    o2.frequency.value = f * 1.5;
+    const g2 = AC.createGain();
+    g2.gain.setValueAtTime(0.0001, t);
+    g2.gain.exponentialRampToValueAtTime(0.14, t + 0.03);
+    g2.gain.exponentialRampToValueAtTime(0.0001, t + 1.4);
+    o2.connect(g2); g2.connect(master);
+    o2.start(t); o2.stop(t + 1.5);
+  }
+}
+
+// ---------- Helpers ----------
+const TAU = Math.PI * 2;
+const rnd = (a, b) => a + Math.random() * (b - a);
+const lerp = (a, b, t) => a + (b - a) * t;
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+
+// Cheap layered-sine flow field, angle at (x, y, time)
+function flowAngle(x, y, t) {
+  const s = 0.0023;
+  return (
+    Math.sin(x * s + t * 0.21) * 1.4 +
+    Math.cos(y * s * 1.3 - t * 0.17) * 1.4 +
+    Math.sin((x + y) * s * 0.6 + t * 0.1) * 1.1
+  );
+}
+
+// Hue pair for the background, drifting pastel -> neon over run progress p (0..1)
+function bgColors(p, t) {
+  const drift = Math.sin(t * 0.05) * 12;
+  const h1 = lerp(258, 312, p) + drift;        // lavender -> magenta
+  const h2 = lerp(200, 248, p) - drift;        // peach-blue -> indigo
+  const s1 = lerp(42, 72, p);
+  const l1 = lerp(30, 24, p);
+  const s2 = lerp(48, 80, p);
+  const l2 = lerp(14, 9, p);
+  return [
+    `hsl(${h1} ${s1}% ${l1}%)`,
+    `hsl(${h2} ${s2}% ${l2}%)`
+  ];
+}
+
+// ---------- Entities ----------
+const RUN_SECONDS = 75;
+
+const seed = {
+  x: 0, y: 0, vx: 0, vy: 0, trail: [],
+  reset() {
+    this.x = W / 2; this.y = H * 0.62;
+    this.vx = 0; this.vy = -0.4;
+    this.trail.length = 0;
+  }
+};
+
+let windStreaks = [];
+function makeStreaks() {
+  windStreaks = [];
+  const n = Math.floor((W * H) / 14000);
+  for (let i = 0; i < clamp(n, 50, 110); i++) {
+    windStreaks.push({ x: rnd(0, W), y: rnd(0, H), px: 0, py: 0, life: rnd(0, 1) });
+  }
+}
+
+let lights = [];
+function spawnLight(initial) {
+  const golden = Math.random() < 0.06;
+  lights.push({
+    x: rnd(W * 0.1, W * 0.9),
+    y: initial ? rnd(H * 0.1, H * 0.9) : rnd(-H * 0.15, H * 0.25),
+    r: golden ? 11 : 8,
+    golden,
+    phase: rnd(0, TAU),
+    drift: rnd(0.4, 1.0)
+  });
+}
+
+let blooms = [];   // flowers planted this run (drawn drifting downward slowly)
+let bursts = [];   // collection particle bursts
+
+function makeBloom(x, y, golden) {
+  const hue = golden ? 46 : rnd(0, 360);
+  blooms.push({
+    x, y, golden, hue,
+    petals: golden ? 8 : (5 + Math.floor(Math.random() * 3)),
+    size: 0,
+    target: golden ? rnd(20, 26) : rnd(13, 19),
+    rot: rnd(0, TAU),
+    spin: rnd(-0.15, 0.15),
+    born: nowS()
+  });
+  for (let i = 0; i < (golden ? 26 : 14); i++) {
+    const a = rnd(0, TAU), sp = rnd(0.5, golden ? 3.4 : 2.4);
+    bursts.push({
+      x, y,
+      vx: Math.cos(a) * sp, vy: Math.sin(a) * sp,
+      life: 1, hue,
+      golden
+    });
+  }
+}
+
+// ---------- Game state ----------
+let state = 'menu'; // menu | playing | end
+let score = 0, flowers = 0, goldens = 0;
+let combo = 1, lastCollect = -10;
+let noteStep = 0;
+let timeLeft = RUN_SECONDS;
+let startedAt = 0;
+
+let pointer = { active: false, x: 0, y: 0 };
+
+function nowS() { return performance.now() / 1000; }
+
+// ---------- DOM ----------
+const $ = id => document.getElementById(id);
+const menuEl = $('menu'), endEl = $('end'), hudEl = $('hud');
+const hudScore = $('hudScore'), hudTime = $('hudTime'), comboEl = $('combo');
+
+function refreshGardenStats() {
+  $('gardenStats').innerHTML =
+    `YOUR GARDEN HOLDS <b>${saved.garden}</b> FLOWERS` +
+    (saved.golden ? `<br><span class="newflower">${saved.golden} GOLDEN BLOOMS</span>` : '') +
+    (saved.best ? `<br>BEST DRIFT &nbsp;${saved.best}` : '');
+}
+refreshGardenStats();
+
+// ---------- Input ----------
+function pointerPos(e) {
+  if (e.touches && e.touches.length) return { x: e.touches[0].clientX, y: e.touches[0].clientY };
+  return { x: e.clientX, y: e.clientY };
+}
+
+function onDown(e) {
+  e.preventDefault();
+  initAudio();
+  if (AC && AC.state === 'suspended') AC.resume();
+  const p = pointerPos(e);
+  pointer.active = true; pointer.x = p.x; pointer.y = p.y;
+  if (state === 'menu') startRun();
+}
+function onMove(e) {
+  e.preventDefault();
+  if (!pointer.active) return;
+  const p = pointerPos(e);
+  pointer.x = p.x; pointer.y = p.y;
+}
+function onUp(e) {
+  e.preventDefault();
+  pointer.active = false;
+}
+
+canvas.addEventListener('touchstart', onDown, { passive: false });
+canvas.addEventListener('touchmove', onMove, { passive: false });
+canvas.addEventListener('touchend', onUp, { passive: false });
+canvas.addEventListener('touchcancel', onUp, { passive: false });
+canvas.addEventListener('mousedown', onDown);
+window.addEventListener('mousemove', onMove);
+window.addEventListener('mouseup', onUp);
+menuEl.addEventListener('touchstart', onDown, { passive: false });
+menuEl.addEventListener('mousedown', onDown);
+
+$('againBtn').addEventListener('click', (e) => {
+  e.stopPropagation();
+  startRun();
+});
+
+// ---------- Run control ----------
+function startRun() {
+  state = 'playing';
+  score = 0; flowers = 0; goldens = 0;
+  combo = 1; lastCollect = -10; noteStep = 0;
+  timeLeft = RUN_SECONDS;
+  startedAt = nowS();
+  seed.reset();
+  blooms = []; bursts = []; lights = [];
+  for (let i = 0; i < 7; i++) spawnLight(true);
+  makeStreaks();
+  menuEl.classList.remove('visible');
+  endEl.classList.remove('visible');
+  hudEl.classList.add('visible');
+  hudScore.textContent = '0';
+  hudTime.textContent = String(RUN_SECONDS);
+}
+
+function endRun() {
+  state = 'end';
+  hudEl.classList.remove('visible');
+  comboEl.classList.remove('visible');
+  saved.garden += flowers;
+  saved.golden += goldens;
+  saved.runs += 1;
+  if (score > saved.best) saved.best = score;
+  store.save(saved);
+  $('endScore').textContent = String(score);
+  $('endStats').innerHTML =
+    `${flowers} FLOWERS PLANTED` +
+    (goldens ? ` &nbsp;<span class="gold">+${goldens} GOLDEN</span>` : '') +
+    `<br>GARDEN TOTAL &nbsp;${saved.garden}` +
+    `<br><span class="best">BEST &nbsp;${saved.best}</span>`;
+  refreshGardenStats();
+  endEl.classList.add('visible');
+}
+
+// ---------- Update ----------
+let lastT = nowS();
+let spawnTimer = 0;
+
+function update(dt, t) {
+  if (state !== 'playing') return;
+
+  timeLeft -= dt;
+  if (timeLeft <= 0) { timeLeft = 0; endRun(); return; }
+  hudTime.textContent = String(Math.ceil(timeLeft));
+
+  // Steering: seed seeks the finger softly, wind pushes always
+  const wa = flowAngle(seed.x, seed.y, t);
+  const windPow = 26;
+  let ax = Math.cos(wa) * windPow;
+  let ay = Math.sin(wa) * windPow * 0.7 - 6; // slight lift
+
+  if (pointer.active) {
+    const dx = pointer.x - seed.x;
+    const dy = pointer.y - seed.y;
+    const d = Math.hypot(dx, dy) || 1;
+    const pull = clamp(d * 2.2, 0, 240);
+    ax += (dx / d) * pull;
+    ay += (dy / d) * pull;
+  }
+
+  seed.vx += ax * dt;
+  seed.vy += ay * dt;
+  const damp = Math.pow(0.32, dt);
+  seed.vx *= damp; seed.vy *= damp;
+  seed.x += seed.vx * dt * 4.4;
+  seed.y += seed.vy * dt * 4.4;
+
+  // Soft edges
+  const m = 14;
+  if (seed.x < m) { seed.x = m; seed.vx = Math.abs(seed.vx) * 0.4; }
+  if (seed.x > W - m) { seed.x = W - m; seed.vx = -Math.abs(seed.vx) * 0.4; }
+  if (seed.y < m) { seed.y = m; seed.vy = Math.abs(seed.vy) * 0.4; }
+  if (seed.y > H - m) { seed.y = H - m; seed.vy = -Math.abs(seed.vy) * 0.4; }
+
+  seed.trail.push({ x: seed.x, y: seed.y });
+  if (seed.trail.length > 26) seed.trail.shift();
+
+  // Combo decay
+  if (t - lastCollect > 2.5 && combo > 1) {
+    combo = 1;
+    comboEl.classList.remove('visible');
+  }
+
+  // Lights
+  spawnTimer -= dt;
+  if (spawnTimer <= 0 && lights.length < 9) {
+    spawnLight(false);
+    spawnTimer = rnd(0.5, 1.2);
+  }
+  for (let i = lights.length - 1; i >= 0; i--) {
+    const L = lights[i];
+    const a = flowAngle(L.x, L.y, t);
+    L.x += Math.cos(a) * L.drift * dt * 18;
+    L.y += (Math.sin(a) * 0.5 + 0.55) * L.drift * dt * 22;
+    if (L.y > H + 40 || L.x < -40 || L.x > W + 40) { lights.splice(i, 1); continue; }
+    const d = Math.hypot(L.x - seed.x, L.y - seed.y);
+    if (d < L.r + 17) {
+      lights.splice(i, 1);
+      if (t - lastCollect <= 2.5) combo = Math.min(combo + 1, 5);
+      lastCollect = t;
+      const gain = (L.golden ? 30 : 10) * combo;
+      score += gain;
+      flowers += 1;
+      if (L.golden) goldens += 1;
+      hudScore.textContent = String(score);
+      if (combo > 1) {
+        comboEl.textContent = 'CHAIN x' + combo;
+        comboEl.classList.add('visible');
+      }
+      makeBloom(L.x, L.y, L.golden);
+      note(noteStep++, L.golden);
+      if (navigator.vibrate) navigator.vibrate(L.golden ? 28 : 12);
+    }
+  }
+
+  // Blooms grow, drift down slowly like planted memories
+  for (const B of blooms) {
+    B.size = lerp(B.size, B.target, 1 - Math.pow(0.02, dt));
+    B.rot += B.spin * dt;
+    B.y += 5 * dt;
+  }
+
+  // Bursts
+  for (let i = bursts.length - 1; i >= 0; i--) {
+    const p = bursts[i];
+    p.x += p.vx; p.y += p.vy;
+    p.vx *= 0.96; p.vy *= 0.96;
+    p.life -= dt * 1.4;
+    if (p.life <= 0) bursts.splice(i, 1);
+  }
+}
+
+// ---------- Draw ----------
+function draw(t) {
+  const p = state === 'playing' ? 1 - timeLeft / RUN_SECONDS : 0.15;
+  const [c1, c2] = bgColors(p, t);
+  const grad = ctx.createLinearGradient(0, 0, 0, H);
+  grad.addColorStop(0, c1);
+  grad.addColorStop(1, c2);
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, W, H);
+
+  // Wind streaks
+  ctx.lineWidth = 1;
+  for (const s of windStreaks) {
+    const a = flowAngle(s.x, s.y, t);
+    s.px = s.x; s.py = s.y;
+    s.x += Math.cos(a) * 1.6;
+    s.y += Math.sin(a) * 1.1 + 0.5;
+    s.life += 0.008;
+    if (s.x < -10 || s.x > W + 10 || s.y > H + 10 || s.y < -10 || s.life > 1) {
+      s.x = rnd(0, W); s.y = rnd(-20, H); s.life = 0;
+      continue;
+    }
+    const al = Math.sin(s.life * Math.PI) * 0.22;
+    ctx.strokeStyle = `rgba(255, 240, 255, ${al})`;
+    ctx.beginPath();
+    ctx.moveTo(s.px, s.py);
+    ctx.lineTo(s.x, s.y);
+    ctx.stroke();
+  }
+
+  ctx.globalCompositeOperation = 'lighter';
+
+  // Blooms
+  for (const B of blooms) drawFlower(B);
+
+  // Bursts
+  for (const b of bursts) {
+    ctx.fillStyle = b.golden
+      ? `rgba(255, 215, 130, ${b.life * 0.9})`
+      : `hsla(${b.hue}, 90%, 78%, ${b.life * 0.8})`;
+    ctx.beginPath();
+    ctx.arc(b.x, b.y, 2.2 * b.life + 0.6, 0, TAU);
+    ctx.fill();
+  }
+
+  // Lights
+  for (const L of lights) {
+    const pulse = 0.75 + 0.25 * Math.sin(t * 4 + L.phase);
+    const R = L.r * 3.4 * pulse;
+    const g = ctx.createRadialGradient(L.x, L.y, 0, L.x, L.y, R);
+    if (L.golden) {
+      g.addColorStop(0, 'rgba(255, 226, 150, 0.95)');
+      g.addColorStop(0.4, 'rgba(255, 195, 95, 0.35)');
+      g.addColorStop(1, 'rgba(255, 195, 95, 0)');
+    } else {
+      g.addColorStop(0, 'rgba(235, 245, 255, 0.9)');
+      g.addColorStop(0.4, 'rgba(190, 215, 255, 0.3)');
+      g.addColorStop(1, 'rgba(190, 215, 255, 0)');
+    }
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.arc(L.x, L.y, R, 0, TAU);
+    ctx.fill();
+    ctx.fillStyle = L.golden ? '#fff3cf' : '#ffffff';
+    ctx.beginPath();
+    ctx.arc(L.x, L.y, L.r * 0.45 * pulse + 1.5, 0, TAU);
+    ctx.fill();
+  }
+
+  // Seed trail + body (only while playing)
+  if (state === 'playing') {
+    for (let i = 0; i < seed.trail.length; i++) {
+      const q = seed.trail[i];
+      const f = i / seed.trail.length;
+      ctx.fillStyle = `rgba(255, 235, 255, ${f * 0.35})`;
+      ctx.beginPath();
+      ctx.arc(q.x, q.y, 1 + f * 4.5, 0, TAU);
+      ctx.fill();
+    }
+    const g = ctx.createRadialGradient(seed.x, seed.y, 0, seed.x, seed.y, 34);
+    g.addColorStop(0, 'rgba(255, 250, 255, 0.95)');
+    g.addColorStop(0.35, 'rgba(255, 205, 250, 0.4)');
+    g.addColorStop(1, 'rgba(255, 205, 250, 0)');
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.arc(seed.x, seed.y, 34, 0, TAU);
+    ctx.fill();
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath();
+    ctx.arc(seed.x, seed.y, 5.5, 0, TAU);
+    ctx.fill();
+  }
+
+  ctx.globalCompositeOperation = 'source-over';
+}
+
+function drawFlower(B) {
+  const a = clamp((nowS() - B.born) * 2, 0, 1);
+  ctx.save();
+  ctx.translate(B.x, B.y);
+  ctx.rotate(B.rot);
+  const sat = B.golden ? 95 : 80;
+  const lit = B.golden ? 72 : 74;
+  for (let i = 0; i < B.petals; i++) {
+    const ang = (i / B.petals) * TAU;
+    ctx.save();
+    ctx.rotate(ang);
+    ctx.fillStyle = `hsla(${B.hue}, ${sat}%, ${lit}%, ${0.5 * a})`;
+    ctx.beginPath();
+    ctx.ellipse(B.size * 0.62, 0, B.size * 0.62, B.size * 0.3, 0, 0, TAU);
+    ctx.fill();
+    ctx.restore();
+  }
+  ctx.fillStyle = B.golden
+    ? `rgba(255, 240, 190, ${0.95 * a})`
+    : `hsla(${(B.hue + 40) % 360}, 90%, 88%, ${0.9 * a})`;
+  ctx.beginPath();
+  ctx.arc(0, 0, B.size * 0.3, 0, TAU);
+  ctx.fill();
+  ctx.restore();
+}
+
+// ---------- Loop ----------
+function frame() {
+  const t = nowS();
+  let dt = t - lastT;
+  lastT = t;
+  dt = clamp(dt, 0, 0.05);
+  update(dt, t);
+  draw(t);
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+
+})();
+</script>
+</body>
+</html>
