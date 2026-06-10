@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#171530">
+<link rel="icon" href="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%23171530'/><g fill='%23ffb8e8'><ellipse cx='32' cy='18' rx='7' ry='11'/><ellipse cx='32' cy='46' rx='7' ry='11'/><ellipse cx='18' cy='32' rx='11' ry='7'/><ellipse cx='46' cy='32' rx='11' ry='7'/></g><circle cx='32' cy='32' r='7' fill='%23fff3cf'/></svg>">
 <title>Drift Bloom</title>
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -30,31 +31,72 @@
   }
   .ui.visible { opacity: 1; pointer-events: auto; }
   .title {
-    font-size: clamp(38px, 11vw, 64px);
+    font-size: clamp(36px, 10.5vw, 62px);
     font-weight: 200;
     letter-spacing: 0.32em;
     text-indent: 0.32em;
     text-shadow: 0 0 30px rgba(255, 190, 255, 0.55);
   }
   .tagline {
-    margin-top: 10px;
-    font-size: 13px;
+    margin-top: 8px;
+    font-size: 12px;
     letter-spacing: 0.28em;
     text-indent: 0.28em;
     opacity: 0.65;
     font-weight: 300;
   }
   .garden-line {
-    margin-top: 34px;
-    font-size: 14px;
+    margin-top: 24px;
+    font-size: 13px;
     letter-spacing: 0.1em;
-    opacity: 0.8;
+    opacity: 0.85;
     font-weight: 300;
     line-height: 1.9;
   }
+  .biome-row {
+    margin-top: 22px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+  .chev {
+    width: 42px; height: 42px;
+    border: 1px solid rgba(255, 240, 255, 0.4);
+    border-radius: 50%;
+    background: rgba(255, 240, 255, 0.07);
+    color: #fdf6ff;
+    font-size: 20px;
+    line-height: 1;
+    cursor: pointer;
+    pointer-events: auto;
+  }
+  .chev:active { background: rgba(255, 240, 255, 0.2); }
+  #biomeName {
+    min-width: 170px;
+    font-size: 15px;
+    letter-spacing: 0.22em;
+    text-indent: 0.22em;
+    font-weight: 300;
+    text-shadow: 0 0 16px rgba(220, 230, 255, 0.5);
+  }
+  .unlock-line {
+    margin-top: 10px;
+    font-size: 11px;
+    letter-spacing: 0.16em;
+    opacity: 0.55;
+    font-weight: 300;
+  }
+  .daily {
+    margin-top: 18px;
+    font-size: 12px;
+    letter-spacing: 0.14em;
+    font-weight: 300;
+    opacity: 0.9;
+    line-height: 1.8;
+  }
   .hint {
-    margin-top: 46px;
-    font-size: 14px;
+    margin-top: 34px;
+    font-size: 13px;
     letter-spacing: 0.22em;
     text-indent: 0.22em;
     opacity: 0.85;
@@ -66,7 +108,7 @@
     50% { opacity: 0.95; }
   }
   .score-big {
-    font-size: clamp(54px, 16vw, 92px);
+    font-size: clamp(52px, 15vw, 88px);
     font-weight: 100;
     letter-spacing: 0.06em;
     text-shadow: 0 0 40px rgba(255, 200, 255, 0.5);
@@ -79,17 +121,19 @@
     margin-bottom: 8px;
   }
   .stats {
-    margin-top: 26px;
-    font-size: 14px;
-    line-height: 2.1;
+    margin-top: 22px;
+    font-size: 13.5px;
+    line-height: 2.05;
     font-weight: 300;
     letter-spacing: 0.08em;
-    opacity: 0.9;
+    opacity: 0.92;
   }
-  .stats .gold { color: #ffd98a; text-shadow: 0 0 14px rgba(255, 210, 120, 0.6); }
-  .stats .best { color: #b9f3ff; }
+  .gold { color: #ffd98a; text-shadow: 0 0 14px rgba(255, 210, 120, 0.6); }
+  .moon { color: #b9f3ff; text-shadow: 0 0 14px rgba(150, 230, 255, 0.6); }
+  .best { color: #b9f3ff; }
+  .unlock { color: #ffb8e8; text-shadow: 0 0 16px rgba(255, 150, 230, 0.6); }
   .btn {
-    margin-top: 40px;
+    margin-top: 34px;
     padding: 15px 52px;
     border: 1px solid rgba(255, 240, 255, 0.5);
     border-radius: 999px;
@@ -105,6 +149,7 @@
     pointer-events: auto;
   }
   .btn:active { background: rgba(255, 240, 255, 0.22); transform: scale(0.97); }
+  .menu-btn { margin-top: 26px; padding: 12px 42px; font-size: 13px; }
   #hud {
     position: fixed;
     top: calc(14px + env(safe-area-inset-top));
@@ -121,6 +166,7 @@
   #hud.visible { opacity: 1; }
   #hudScore { font-size: 26px; letter-spacing: 0.06em; text-shadow: 0 0 16px rgba(255,200,255,0.45); }
   #hudTime { font-size: 26px; letter-spacing: 0.06em; opacity: 0.85; }
+  #hudTime.urgent { color: #ffd98a; opacity: 1; }
   #combo {
     position: fixed;
     top: calc(58px + env(safe-area-inset-top));
@@ -137,9 +183,39 @@
     text-shadow: 0 0 18px rgba(255, 215, 130, 0.7);
   }
   #combo.visible { opacity: 1; }
-  .newflower { color: #ffd98a; }
-  .gold { color: #ffd98a; text-shadow: 0 0 14px rgba(255, 210, 120, 0.6); }
-  .menu-btn { margin-top: 36px; padding: 13px 44px; font-size: 13px; }
+  #flash {
+    position: fixed;
+    top: 32%;
+    left: 0; right: 0;
+    text-align: center;
+    color: #ffe9b0;
+    font-size: 17px;
+    letter-spacing: 0.26em;
+    text-indent: 0.26em;
+    font-weight: 300;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.4s ease;
+    text-shadow: 0 0 24px rgba(255, 215, 130, 0.8);
+  }
+  #flash.visible { opacity: 1; }
+  #tut {
+    position: fixed;
+    bottom: calc(16% + env(safe-area-inset-bottom));
+    left: 0; right: 0;
+    text-align: center;
+    color: #fdf6ff;
+    font-size: 16px;
+    letter-spacing: 0.24em;
+    text-indent: 0.24em;
+    font-weight: 300;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.4s ease;
+    animation: breathe 2.2s ease-in-out infinite;
+    text-shadow: 0 0 20px rgba(230, 240, 255, 0.7);
+  }
+  #tut.visible { opacity: 1; }
   #garden.ui {
     justify-content: space-between;
     padding: calc(34px + env(safe-area-inset-top)) 0 calc(30px + env(safe-area-inset-bottom));
@@ -168,11 +244,20 @@
   <div id="hudTime">75</div>
 </div>
 <div id="combo"></div>
+<div id="flash"></div>
+<div id="tut"></div>
 
 <div id="menu" class="ui visible">
   <div class="title">DRIFT BLOOM</div>
   <div class="tagline">EVERY RUN GROWS YOUR GARDEN</div>
   <div class="garden-line" id="gardenStats"></div>
+  <div class="biome-row">
+    <button class="chev" id="biomePrev">&#8249;</button>
+    <div id="biomeName">MEADOW</div>
+    <button class="chev" id="biomeNext">&#8250;</button>
+  </div>
+  <div class="unlock-line" id="unlockLine"></div>
+  <div class="daily" id="dailyLine"></div>
   <button class="btn menu-btn" id="gardenBtn">GARDEN</button>
   <div class="hint">TOUCH AND HOLD TO DRIFT</div>
 </div>
@@ -217,12 +302,73 @@ window.addEventListener('resize', () => {
 });
 resize();
 
-// ---------- Persistent garden ----------
+// ---------- Helpers ----------
+const TAU = Math.PI * 2;
+const rnd = (a, b) => a + Math.random() * (b - a);
+const lerp = (a, b, t) => a + (b - a) * t;
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+function nowS() { return performance.now() / 1000; }
+
+function mulberry32(a) {
+  return function () {
+    a |= 0; a = a + 0x6D2B79F5 | 0;
+    let t = Math.imul(a ^ a >>> 15, 1 | a);
+    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+    return ((t ^ t >>> 14) >>> 0) / 4294967296;
+  };
+}
+
+function todayKey() {
+  const d = new Date();
+  return d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate();
+}
+function yesterdayKey() {
+  const d = new Date(Date.now() - 86400000);
+  return d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate();
+}
+function isNight() {
+  const h = new Date().getHours();
+  return h >= 21 || h < 6;
+}
+
+// ---------- Daily wind (same pattern worldwide for the calendar day) ----------
+const DKEY = todayKey();
+const _dw = mulberry32(DKEY * 131 + 17);
+const DP1 = _dw() * TAU, DP2 = _dw() * TAU, DP3 = _dw() * TAU;
+const DSC = 0.0019 + _dw() * 0.0012;
+
+function flowAngle(x, y, t) {
+  const s = DSC;
+  return (
+    Math.sin(x * s + t * 0.21 + DP1) * 1.4 +
+    Math.cos(y * s * 1.3 - t * 0.17 + DP2) * 1.4 +
+    Math.sin((x + y) * s * 0.6 + t * 0.1 + DP3) * 1.1
+  );
+}
+
+// ---------- Biomes ----------
+// top/bot: [hueA, hueB, satA, satB, lumA, lumB], lerped across run progress
+const BIOMES = [
+  { name: 'MEADOW', unlock: 0,
+    top: [258, 312, 42, 72, 30, 24], bot: [200, 248, 48, 80, 14, 9],
+    hue: () => rnd(0, 360), light: '235,245,255' },
+  { name: 'DESERT DUSK', unlock: 50,
+    top: [28, 348, 62, 78, 36, 26], bot: [262, 240, 46, 64, 15, 8],
+    hue: () => { const r = Math.random(); return r < 0.7 ? rnd(345, 425) % 360 : rnd(290, 330); },
+    light: '255,222,180' },
+  { name: 'FROZEN AURORA', unlock: 150,
+    top: [168, 196, 55, 75, 26, 20], bot: [230, 252, 60, 80, 10, 6],
+    hue: () => rnd(150, 260), light: '200,255,235', aurora: true },
+  { name: 'DEEP SEA', unlock: 300,
+    top: [206, 192, 62, 80, 18, 12], bot: [232, 222, 70, 88, 6, 4],
+    hue: () => rnd(165, 310), light: '170,235,255' }
+];
+
+// ---------- Persistent state ----------
 const store = {
   load() {
-    try {
-      return JSON.parse(localStorage.getItem('driftbloom') || '{}');
-    } catch (e) { return {}; }
+    try { return JSON.parse(localStorage.getItem('driftbloom') || '{}'); }
+    catch (e) { return {}; }
   },
   save(d) {
     try { localStorage.setItem('driftbloom', JSON.stringify(d)); } catch (e) {}
@@ -231,8 +377,12 @@ const store = {
 let saved = store.load();
 saved.garden = saved.garden || 0;
 saved.golden = saved.golden || 0;
+saved.moon = saved.moon || 0;
 saved.best = saved.best || 0;
 saved.runs = saved.runs || 0;
+saved.biome = saved.biome || 0;
+saved.tut = saved.tut || 0;
+saved.daily = saved.daily || { doneKey: 0, streak: 0 };
 if (!Array.isArray(saved.flowers)) {
   saved.flowers = [];
   const n = Math.min(saved.garden, 400);
@@ -240,16 +390,39 @@ if (!Array.isArray(saved.flowers)) {
     const g = i < saved.golden;
     saved.flowers.push({
       h: g ? 46 : Math.floor(Math.random() * 360),
-      g: g ? 1 : 0,
+      g: g ? 1 : 0, m: 0,
       s: Math.round(g ? 20 + Math.random() * 6 : 13 + Math.random() * 6)
     });
   }
 }
+if (BIOMES[saved.biome] == null || saved.garden < BIOMES[saved.biome].unlock) saved.biome = 0;
 
-// ---------- Audio (reactive pentatonic) ----------
+function unlockedCount() {
+  let n = 0;
+  for (const b of BIOMES) if (saved.garden >= b.unlock) n++;
+  return n;
+}
+
+// ---------- Daily goal ----------
+function dailyGoal() {
+  const r = mulberry32(DKEY * 97 + 3);
+  const type = Math.floor(r() * 3);
+  if (type === 0) {
+    const n = 18 + Math.floor(r() * 13);
+    return { type, n, text: 'BLOOM ' + n + ' IN ONE RUN' };
+  }
+  if (type === 1) return { type, n: 4, text: 'REACH CHAIN x4' };
+  const n = 700 + Math.floor(r() * 100) * 5;
+  return { type, n, text: 'SCORE ' + n + ' IN ONE RUN' };
+}
+const GOAL = dailyGoal();
+const DAILY_BONUS = 10;
+function dailyDone() { return saved.daily.doneKey === DKEY; }
+
+// ---------- Audio ----------
 let AC = null, master = null;
 const PENTA = [0, 3, 5, 7, 10, 12, 15, 17];
-const BASE_FREQ = 392; // G4
+const BASE_FREQ = 392;
 
 function initAudio() {
   if (AC) return;
@@ -279,66 +452,55 @@ function padDrone() {
   g.gain.linearRampToValueAtTime(1, AC.currentTime + 3);
 }
 
-function note(stepIndex, golden) {
-  if (!AC) return;
+function audioReady() {
+  if (!AC) return false;
   if (AC.state === 'suspended') { AC.resume(); }
-  if (AC.state !== 'running') return;
-  const t = AC.currentTime;
+  return AC.state === 'running';
+}
+
+function tone(freq, gain, dur, type, when) {
+  const t = (when != null ? when : AC.currentTime);
+  const o = AC.createOscillator();
+  o.type = type || 'sine';
+  o.frequency.value = freq;
+  const g = AC.createGain();
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.exponentialRampToValueAtTime(gain, t + 0.02);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  o.connect(g); g.connect(master);
+  o.start(t); o.stop(t + dur + 0.1);
+}
+
+// kind: 'n' normal, 'g' golden, 'm' moon
+function note(stepIndex, kind, comboLv) {
+  if (!audioReady()) return;
   const w = stepIndex % (PENTA.length * 2);
   const semis = PENTA[w % PENTA.length] + 12 * Math.floor(w / PENTA.length);
   const f = BASE_FREQ * Math.pow(2, semis / 12);
-  const o = AC.createOscillator();
-  o.type = golden ? 'triangle' : 'sine';
-  o.frequency.value = f;
-  const g = AC.createGain();
-  g.gain.setValueAtTime(0.0001, t);
-  g.gain.exponentialRampToValueAtTime(golden ? 0.34 : 0.22, t + 0.02);
-  g.gain.exponentialRampToValueAtTime(0.0001, t + (golden ? 1.6 : 1.1));
-  o.connect(g); g.connect(master);
-  o.start(t);
-  o.stop(t + 1.8);
-  if (golden) {
-    const o2 = AC.createOscillator();
-    o2.type = 'sine';
-    o2.frequency.value = f * 1.5;
-    const g2 = AC.createGain();
-    g2.gain.setValueAtTime(0.0001, t);
-    g2.gain.exponentialRampToValueAtTime(0.14, t + 0.03);
-    g2.gain.exponentialRampToValueAtTime(0.0001, t + 1.4);
-    o2.connect(g2); g2.connect(master);
-    o2.start(t); o2.stop(t + 1.5);
+  if (kind === 'g') {
+    tone(f, 0.34, 1.6, 'triangle');
+    tone(f * 1.5, 0.14, 1.4, 'sine');
+  } else if (kind === 'm') {
+    tone(f * 0.5, 0.3, 2.0, 'sine');
+    tone(f, 0.18, 1.8, 'sine');
+    tone(f * 2, 0.08, 1.6, 'sine');
+  } else {
+    tone(f, 0.22, 1.1, 'sine');
+    if (comboLv >= 3) tone(f * 1.5, 0.07, 0.9, 'sine');
   }
 }
 
-// ---------- Helpers ----------
-const TAU = Math.PI * 2;
-const rnd = (a, b) => a + Math.random() * (b - a);
-const lerp = (a, b, t) => a + (b - a) * t;
-const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
-
-// Cheap layered-sine flow field, angle at (x, y, time)
-function flowAngle(x, y, t) {
-  const s = 0.0023;
-  return (
-    Math.sin(x * s + t * 0.21) * 1.4 +
-    Math.cos(y * s * 1.3 - t * 0.17) * 1.4 +
-    Math.sin((x + y) * s * 0.6 + t * 0.1) * 1.1
-  );
+function tickSound() {
+  if (!audioReady()) return;
+  tone(1480, 0.1, 0.09, 'sine');
 }
 
-// Hue pair for the background, drifting pastel -> neon over run progress p (0..1)
-function bgColors(p, t) {
-  const drift = Math.sin(t * 0.05) * 12;
-  const h1 = lerp(258, 312, p) + drift;        // lavender -> magenta
-  const h2 = lerp(200, 248, p) - drift;        // peach-blue -> indigo
-  const s1 = lerp(42, 72, p);
-  const l1 = lerp(30, 24, p);
-  const s2 = lerp(48, 80, p);
-  const l2 = lerp(14, 9, p);
-  return [
-    `hsl(${h1} ${s1}% ${l1}%)`,
-    `hsl(${h2} ${s2}% ${l2}%)`
-  ];
+function resolveChord() {
+  if (!audioReady()) return;
+  const t = AC.currentTime;
+  [0, 4, 7, 12].forEach((s, i) => {
+    tone(BASE_FREQ * Math.pow(2, s / 12), 0.16, 2.2, 'sine', t + i * 0.09);
+  });
 }
 
 // ---------- Entities ----------
@@ -364,67 +526,106 @@ function makeStreaks() {
 
 let lights = [];
 function spawnLight(initial) {
-  const golden = Math.random() < 0.06;
+  let kind = 'n';
+  const roll = Math.random();
+  if (roll < 0.06) kind = 'g';
+  else if (isNight() && roll < 0.13) kind = 'm';
   lights.push({
     x: rnd(W * 0.1, W * 0.9),
     y: initial ? rnd(H * 0.1, H * 0.9) : rnd(-H * 0.15, H * 0.25),
-    r: golden ? 11 : 8,
-    golden,
+    r: kind === 'n' ? 8 : 11,
+    kind,
     phase: rnd(0, TAU),
     drift: rnd(0.4, 1.0)
   });
 }
 
-let blooms = [];   // flowers planted this run (drawn drifting downward slowly)
-let bursts = [];   // collection particle bursts
+let blooms = [];
+let bursts = [];
 
-function makeBloom(x, y, golden) {
-  const hue = golden ? 46 : rnd(0, 360);
+function makeBloom(x, y, kind) {
+  const biome = BIOMES[saved.biome];
+  const hue = kind === 'g' ? 46 : kind === 'm' ? 195 : (biome.hue() % 360 + 360) % 360;
+  const special = kind !== 'n';
   blooms.push({
-    x, y, golden, hue,
-    petals: golden ? 8 : (5 + Math.floor(Math.random() * 3)),
+    x, y, kind, hue,
+    golden: kind === 'g', moon: kind === 'm',
+    petals: special ? 8 : (5 + Math.floor(Math.random() * 3)),
     size: 0,
-    target: golden ? rnd(20, 26) : rnd(13, 19),
+    target: special ? rnd(20, 26) : rnd(13, 19),
     rot: rnd(0, TAU),
     spin: rnd(-0.15, 0.15),
     born: nowS()
   });
-  for (let i = 0; i < (golden ? 26 : 14); i++) {
-    const a = rnd(0, TAU), sp = rnd(0.5, golden ? 3.4 : 2.4);
+  for (let i = 0; i < (special ? 26 : 14); i++) {
+    const a = rnd(0, TAU), sp = rnd(0.5, special ? 3.4 : 2.4);
     bursts.push({
       x, y,
       vx: Math.cos(a) * sp, vy: Math.sin(a) * sp,
-      life: 1, hue,
-      golden
+      life: 1, hue, kind
     });
   }
 }
 
 // ---------- Game state ----------
-let state = 'menu'; // menu | playing | end
-let score = 0, flowers = 0, goldens = 0;
+let state = 'menu'; // menu | playing | harvest | end | garden
+let score = 0, flowers = 0, goldens = 0, moons = 0;
 let combo = 1, lastCollect = -10;
 let noteStep = 0;
 let timeLeft = RUN_SECONDS;
-let startedAt = 0;
-
-let pointer = { active: false, x: 0, y: 0 };
-
-function nowS() { return performance.now() / 1000; }
+let lastTickSec = -1;
+let dailyHitThisRun = false;
+let unlockedBefore = 0;
+let harvestStart = 0, harvestDur = 0, harvestX = 0, harvestY = 0;
+let tutStep = 0, tutMoveDist = 0, tutHideAt = 0;
+let pointer = { active: false, x: 0, y: 0, px: 0, py: 0 };
 
 // ---------- DOM ----------
 const $ = id => document.getElementById(id);
 const menuEl = $('menu'), endEl = $('end'), hudEl = $('hud');
 const hudScore = $('hudScore'), hudTime = $('hudTime'), comboEl = $('combo');
 const gardenEl = $('garden'), gardenCounts = $('gardenCounts');
+const flashEl = $('flash'), tutEl = $('tut');
+const biomeNameEl = $('biomeName'), unlockLineEl = $('unlockLine'), dailyLineEl = $('dailyLine');
 
 function refreshGardenStats() {
-  $('gardenStats').innerHTML =
-    `YOUR GARDEN HOLDS <b>${saved.garden}</b> FLOWERS` +
-    (saved.golden ? `<br><span class="newflower">${saved.golden} GOLDEN BLOOMS</span>` : '') +
-    (saved.best ? `<br>BEST DRIFT &nbsp;${saved.best}` : '');
+  let s = 'YOUR GARDEN HOLDS <b>' + saved.garden + '</b> FLOWERS';
+  const extras = [];
+  if (saved.golden) extras.push('<span class="gold">' + saved.golden + ' GOLDEN</span>');
+  if (saved.moon) extras.push('<span class="moon">' + saved.moon + ' MOONBLOOMS</span>');
+  if (extras.length) s += '<br>' + extras.join(' &nbsp;&middot;&nbsp; ');
+  if (saved.best) s += '<br>BEST DRIFT &nbsp;' + saved.best;
+  $('gardenStats').innerHTML = s;
 }
-refreshGardenStats();
+
+function refreshBiomeUI() {
+  biomeNameEl.textContent = BIOMES[saved.biome].name;
+  let next = null;
+  for (const b of BIOMES) if (saved.garden < b.unlock) { next = b; break; }
+  unlockLineEl.innerHTML = next
+    ? next.name + ' UNLOCKS AT ' + next.unlock + ' &nbsp;&middot;&nbsp; ' + saved.garden + ' / ' + next.unlock
+    : 'ALL BIOMES UNLOCKED';
+}
+
+function refreshDailyUI() {
+  let s = "TODAY'S DRIFT &nbsp;&middot;&nbsp; " + GOAL.text;
+  if (dailyDone()) {
+    s += '<br><span class="gold">DONE &nbsp;+' + DAILY_BONUS + ' FLOWERS';
+    if (saved.daily.streak > 1) s += ' &nbsp;&middot;&nbsp; STREAK ' + saved.daily.streak;
+    s += '</span>';
+  } else if (saved.daily.streak > 0 && saved.daily.doneKey === yesterdayKey()) {
+    s += '<br>STREAK ' + saved.daily.streak + ' &nbsp;&middot;&nbsp; KEEP IT ALIVE';
+  }
+  if (isNight()) s += '<br><span class="moon">MOONBLOOMS ARE OUT TONIGHT</span>';
+  dailyLineEl.innerHTML = s;
+}
+
+function refreshMenu() {
+  refreshGardenStats();
+  refreshBiomeUI();
+  refreshDailyUI();
+}
+refreshMenu();
 
 // ---------- Input ----------
 function pointerPos(e) {
@@ -437,13 +638,20 @@ function onDown(e) {
   initAudio();
   if (AC && AC.state === 'suspended') AC.resume();
   const p = pointerPos(e);
-  pointer.active = true; pointer.x = p.x; pointer.y = p.y;
+  pointer.active = true;
+  pointer.x = p.x; pointer.y = p.y;
+  pointer.px = p.x; pointer.py = p.y;
   if (state === 'menu') startRun();
 }
 function onMove(e) {
   e.preventDefault();
   if (!pointer.active) return;
   const p = pointerPos(e);
+  if (state === 'playing' && tutStep === 1) {
+    tutMoveDist += Math.hypot(p.x - pointer.px, p.y - pointer.py);
+    if (tutMoveDist > 90) setTut(2);
+  }
+  pointer.px = pointer.x; pointer.py = pointer.y;
   pointer.x = p.x; pointer.y = p.y;
 }
 function onUp(e) {
@@ -461,71 +669,135 @@ window.addEventListener('mouseup', onUp);
 menuEl.addEventListener('touchstart', onDown, { passive: false });
 menuEl.addEventListener('mousedown', onDown);
 
-$('againBtn').addEventListener('click', (e) => {
-  e.stopPropagation();
-  startRun();
-});
+function wireButton(el, fn) {
+  el.addEventListener('touchstart', (e) => { e.stopPropagation(); e.preventDefault(); initAudio(); fn(); }, { passive: false });
+  el.addEventListener('mousedown', (e) => { e.stopPropagation(); });
+  el.addEventListener('click', (e) => { e.stopPropagation(); fn(); });
+}
 
-const gardenBtn = $('gardenBtn'), backBtn = $('backBtn');
-gardenBtn.addEventListener('touchstart', (e) => { e.stopPropagation(); e.preventDefault(); initAudio(); enterGarden(); }, { passive: false });
-gardenBtn.addEventListener('mousedown', (e) => { e.stopPropagation(); });
-gardenBtn.addEventListener('click', (e) => { e.stopPropagation(); enterGarden(); });
-backBtn.addEventListener('touchstart', (e) => { e.stopPropagation(); e.preventDefault(); exitGarden(); }, { passive: false });
-backBtn.addEventListener('mousedown', (e) => { e.stopPropagation(); });
-backBtn.addEventListener('click', (e) => { e.stopPropagation(); exitGarden(); });
+wireButton($('againBtn'), () => startRun());
+wireButton($('gardenBtn'), () => enterGarden());
+wireButton($('backBtn'), () => exitGarden());
+wireButton($('biomePrev'), () => cycleBiome(-1));
+wireButton($('biomeNext'), () => cycleBiome(1));
+
+function cycleBiome(dir) {
+  const max = unlockedCount();
+  if (max <= 1) return;
+  saved.biome = (saved.biome + dir + max) % max;
+  store.save(saved);
+  refreshBiomeUI();
+}
+
+// ---------- Tutorial ----------
+function setTut(step) {
+  tutStep = step;
+  const msgs = {
+    1: 'HOLD AND DRAG TO STEER',
+    2: 'CATCH THE LIGHTS',
+    3: 'CHAIN CATCHES FOR COMBO'
+  };
+  if (msgs[step]) {
+    tutEl.textContent = msgs[step];
+    tutEl.classList.add('visible');
+    if (step === 3) tutHideAt = nowS() + 2.6;
+  } else {
+    tutEl.classList.remove('visible');
+  }
+}
+
+function flash(msg) {
+  flashEl.innerHTML = msg;
+  flashEl.classList.add('visible');
+  setTimeout(() => flashEl.classList.remove('visible'), 2200);
+}
 
 // ---------- Run control ----------
 function startRun() {
   state = 'playing';
-  score = 0; flowers = 0; goldens = 0;
+  score = 0; flowers = 0; goldens = 0; moons = 0;
   combo = 1; lastCollect = -10; noteStep = 0;
   timeLeft = RUN_SECONDS;
-  startedAt = nowS();
+  lastTickSec = -1;
+  dailyHitThisRun = false;
+  unlockedBefore = unlockedCount();
   seed.reset();
   blooms = []; bursts = []; lights = [];
   for (let i = 0; i < 7; i++) spawnLight(true);
   makeStreaks();
   menuEl.classList.remove('visible');
   endEl.classList.remove('visible');
+  gardenEl.classList.remove('visible');
   hudEl.classList.add('visible');
+  hudTime.classList.remove('urgent');
   hudScore.textContent = '0';
   hudTime.textContent = String(RUN_SECONDS);
+  if (!saved.tut) { tutMoveDist = 0; setTut(1); }
+  else setTut(0);
+}
+
+function beginHarvest(t) {
+  state = 'harvest';
+  harvestStart = t;
+  harvestX = W / 2;
+  harvestY = H * 0.88;
+  for (let i = 0; i < blooms.length; i++) {
+    const B = blooms[i];
+    B.sx = B.x; B.sy = B.y; B.s0 = B.size;
+    B.delay = i * 0.035;
+  }
+  harvestDur = blooms.length ? clamp(0.9 + blooms.length * 0.035 + 0.4, 1.2, 2.6) : 0.6;
+  hudEl.classList.remove('visible');
+  comboEl.classList.remove('visible');
+  setTut(0);
+  resolveChord();
 }
 
 function endRun() {
   state = 'end';
-  hudEl.classList.remove('visible');
-  comboEl.classList.remove('visible');
   saved.garden += flowers;
   saved.golden += goldens;
+  saved.moon += moons;
+  saved.runs += 1;
+  saved.tut = 1;
   for (const B of blooms) {
-    saved.flowers.push({ h: Math.round(B.hue), g: B.golden ? 1 : 0, s: Math.round(B.target) });
+    saved.flowers.push({ h: Math.round(B.hue), g: B.golden ? 1 : 0, m: B.moon ? 1 : 0, s: Math.round(B.target) });
+  }
+  let bonusLine = '';
+  if (dailyHitThisRun) {
+    saved.daily.streak = (saved.daily.doneKey === yesterdayKey()) ? saved.daily.streak + 1 : 1;
+    saved.daily.doneKey = DKEY;
+    saved.garden += DAILY_BONUS;
+    const biome = BIOMES[saved.biome];
+    for (let i = 0; i < DAILY_BONUS; i++) {
+      saved.flowers.push({ h: Math.round((biome.hue() % 360 + 360) % 360), g: 0, m: 0, s: Math.round(rnd(13, 19)) });
+    }
+    bonusLine = '<span class="gold">DAILY DRIFT &nbsp;+' + DAILY_BONUS + ' FLOWERS';
+    if (saved.daily.streak > 1) bonusLine += ' &nbsp;&middot;&nbsp; STREAK ' + saved.daily.streak;
+    bonusLine += '</span><br>';
   }
   if (saved.flowers.length > 400) saved.flowers = saved.flowers.slice(-400);
-  saved.runs += 1;
   if (score > saved.best) saved.best = score;
+  let unlockLine = '';
+  if (unlockedCount() > unlockedBefore) {
+    const b = BIOMES[unlockedCount() - 1];
+    unlockLine = '<span class="unlock">NEW BIOME UNLOCKED &nbsp;&middot;&nbsp; ' + b.name + '</span><br>';
+  }
   store.save(saved);
   $('endScore').textContent = String(score);
   $('endStats').innerHTML =
-    `${flowers} FLOWERS PLANTED` +
-    (goldens ? ` &nbsp;<span class="gold">+${goldens} GOLDEN</span>` : '') +
-    `<br>GARDEN TOTAL &nbsp;${saved.garden}` +
-    `<br><span class="best">BEST &nbsp;${saved.best}</span>`;
-  refreshGardenStats();
+    unlockLine + bonusLine +
+    flowers + ' FLOWERS PLANTED' +
+    (goldens ? ' &nbsp;<span class="gold">+' + goldens + ' GOLDEN</span>' : '') +
+    (moons ? ' &nbsp;<span class="moon">+' + moons + ' MOON</span>' : '') +
+    '<br>GARDEN TOTAL &nbsp;' + saved.garden +
+    '<br><span class="best">BEST &nbsp;' + saved.best + '</span>';
+  refreshMenu();
   endEl.classList.add('visible');
 }
 
 // ---------- Garden view ----------
 let gardenFlowers = [], gardenStars = [], gardenFlies = [];
-
-function mulberry32(a) {
-  return function () {
-    a |= 0; a = a + 0x6D2B79F5 | 0;
-    let t = Math.imul(a ^ a >>> 15, 1 | a);
-    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
-    return ((t ^ t >>> 14) >>> 0) / 4294967296;
-  };
-}
 
 function buildGarden() {
   gardenFlowers = [];
@@ -539,8 +811,8 @@ function buildGarden() {
     gardenFlowers.push({
       x: cx + Math.cos(a) * rx * rad,
       y: cy + Math.sin(a) * ry * rad,
-      hue: f.h, golden: !!f.g,
-      petals: f.g ? 8 : 5 + Math.floor(r() * 3),
+      hue: f.h, golden: !!f.g, moon: !!f.m,
+      petals: (f.g || f.m) ? 8 : 5 + Math.floor(r() * 3),
       size: f.s, target: f.s,
       rot0: r() * TAU, rot: 0, spin: 0, born: 0, idx: i
     });
@@ -555,11 +827,14 @@ function buildGarden() {
   for (let i = 0; i < 10; i++) {
     gardenFlies.push({ x: rnd(cx - rx, cx + rx), y: rnd(cy - ry * 2.4, cy), ph: rnd(0, TAU) });
   }
-  gardenCounts.innerHTML = saved.garden + ' FLOWERS' +
-    (saved.golden ? ' &nbsp;&middot;&nbsp; <span class="gold">' + saved.golden + ' GOLDEN</span>' : '');
+  let s = saved.garden + ' FLOWERS';
+  if (saved.golden) s += ' &nbsp;&middot;&nbsp; <span class="gold">' + saved.golden + ' GOLDEN</span>';
+  if (saved.moon) s += ' &nbsp;&middot;&nbsp; <span class="moon">' + saved.moon + ' MOON</span>';
+  gardenCounts.innerHTML = s;
 }
 
 function enterGarden() {
+  if (state !== 'menu') return;
   state = 'garden';
   buildGarden();
   menuEl.classList.remove('visible');
@@ -569,8 +844,327 @@ function enterGarden() {
 function exitGarden() {
   state = 'menu';
   gardenEl.classList.remove('visible');
-  refreshGardenStats();
+  refreshMenu();
   menuEl.classList.add('visible');
+}
+
+// ---------- Update ----------
+let lastT = nowS();
+let spawnTimer = 0;
+
+function updateBursts(dt) {
+  for (let i = bursts.length - 1; i >= 0; i--) {
+    const p = bursts[i];
+    p.x += p.vx; p.y += p.vy;
+    p.vx *= 0.96; p.vy *= 0.96;
+    p.life -= dt * 1.4;
+    if (p.life <= 0) bursts.splice(i, 1);
+  }
+}
+
+function checkDaily() {
+  if (dailyHitThisRun || dailyDone()) return;
+  let hit = false;
+  if (GOAL.type === 0 && flowers >= GOAL.n) hit = true;
+  if (GOAL.type === 1 && combo >= GOAL.n) hit = true;
+  if (GOAL.type === 2 && score >= GOAL.n) hit = true;
+  if (hit) {
+    dailyHitThisRun = true;
+    flash("DAILY DRIFT COMPLETE &nbsp;+" + DAILY_BONUS + " FLOWERS");
+    if (audioReady()) {
+      tone(BASE_FREQ * 2, 0.2, 1.4, 'triangle');
+      tone(BASE_FREQ * 3, 0.1, 1.2, 'sine');
+    }
+  }
+}
+
+function update(dt, t) {
+  if (state === 'harvest') {
+    const e = t - harvestStart;
+    for (const B of blooms) {
+      const u = clamp((e - B.delay) / 0.9, 0, 1);
+      const s = u * u * (3 - 2 * u);
+      B.x = lerp(B.sx, harvestX, s);
+      B.y = lerp(B.sy, harvestY, s) - Math.sin(s * Math.PI) * 60;
+      B.size = lerp(B.s0, 2.5, s);
+      B.rot += B.spin * dt;
+    }
+    updateBursts(dt);
+    if (e > harvestDur) endRun();
+    return;
+  }
+
+  if (state !== 'playing') return;
+
+  timeLeft -= dt;
+  if (timeLeft <= 0) { timeLeft = 0; beginHarvest(t); return; }
+  const ceilSec = Math.ceil(timeLeft);
+  hudTime.textContent = String(ceilSec);
+  if (ceilSec <= 5) {
+    hudTime.classList.add('urgent');
+    if (ceilSec !== lastTickSec) { lastTickSec = ceilSec; tickSound(); }
+  }
+
+  if (tutStep === 3 && t > tutHideAt) setTut(0);
+
+  // Steering
+  const wa = flowAngle(seed.x, seed.y, t);
+  const windPow = 34;
+  let ax = Math.cos(wa) * windPow;
+  let ay = Math.sin(wa) * windPow * 0.7 - 6;
+
+  if (pointer.active) {
+    const dx = pointer.x - seed.x;
+    const dy = pointer.y - seed.y;
+    const d = Math.hypot(dx, dy) || 1;
+    const pull = clamp(d * 3.2, 0, 340);
+    ax += (dx / d) * pull;
+    ay += (dy / d) * pull;
+  }
+
+  seed.vx += ax * dt;
+  seed.vy += ay * dt;
+  const damp = Math.pow(0.32, dt);
+  seed.vx *= damp; seed.vy *= damp;
+  seed.x += seed.vx * dt * 5.7;
+  seed.y += seed.vy * dt * 5.7;
+
+  const m = 14;
+  if (seed.x < m) { seed.x = m; seed.vx = Math.abs(seed.vx) * 0.4; }
+  if (seed.x > W - m) { seed.x = W - m; seed.vx = -Math.abs(seed.vx) * 0.4; }
+  if (seed.y < m) { seed.y = m; seed.vy = Math.abs(seed.vy) * 0.4; }
+  if (seed.y > H - m) { seed.y = H - m; seed.vy = -Math.abs(seed.vy) * 0.4; }
+
+  seed.trail.push({ x: seed.x, y: seed.y });
+  if (seed.trail.length > 26) seed.trail.shift();
+
+  if (t - lastCollect > 2.5 && combo > 1) {
+    combo = 1;
+    comboEl.classList.remove('visible');
+  }
+
+  // Lights
+  spawnTimer -= dt;
+  if (spawnTimer <= 0 && lights.length < 11) {
+    spawnLight(false);
+    spawnTimer = rnd(0.35, 0.9);
+  }
+  for (let i = lights.length - 1; i >= 0; i--) {
+    const L = lights[i];
+    const a = flowAngle(L.x, L.y, t);
+    L.x += Math.cos(a) * L.drift * dt * 26;
+    L.y += (Math.sin(a) * 0.5 + 0.55) * L.drift * dt * 30;
+    if (L.y > H + 40 || L.x < -40 || L.x > W + 40) { lights.splice(i, 1); continue; }
+    const d = Math.hypot(L.x - seed.x, L.y - seed.y);
+    // Soft magnet near the seed
+    if (d < 64 && d > 1) {
+      L.x += (seed.x - L.x) / d * dt * 150;
+      L.y += (seed.y - L.y) / d * dt * 150;
+    }
+    if (d < L.r + 17) {
+      lights.splice(i, 1);
+      if (t - lastCollect <= 2.5) combo = Math.min(combo + 1, 5);
+      lastCollect = t;
+      const base = L.kind === 'g' ? 30 : L.kind === 'm' ? 40 : 10;
+      score += base * combo;
+      flowers += 1;
+      if (L.kind === 'g') goldens += 1;
+      if (L.kind === 'm') moons += 1;
+      hudScore.textContent = String(score);
+      if (combo > 1) {
+        comboEl.textContent = 'CHAIN x' + combo;
+        comboEl.classList.add('visible');
+      }
+      if (tutStep === 1 || tutStep === 2) setTut(3);
+      makeBloom(L.x, L.y, L.kind);
+      note(noteStep++, L.kind, combo);
+      checkDaily();
+      if (navigator.vibrate) navigator.vibrate(L.kind === 'n' ? 12 : 28);
+    }
+  }
+
+  for (const B of blooms) {
+    B.size = lerp(B.size, B.target, 1 - Math.pow(0.02, dt));
+    B.rot += B.spin * dt;
+    B.y += 5 * dt;
+  }
+
+  updateBursts(dt);
+}
+
+// ---------- Draw ----------
+function bgColors(p, t) {
+  const b = BIOMES[saved.biome];
+  const drift = Math.sin(t * 0.05) * 12;
+  const c = (arr, dr) =>
+    'hsl(' + (lerp(arr[0], arr[1], p) + dr) + ' ' + lerp(arr[2], arr[3], p) + '% ' + lerp(arr[4], arr[5], p) + '%)';
+  return [c(b.top, drift), c(b.bot, -drift)];
+}
+
+function draw(t) {
+  if (state === 'garden') { drawGarden(t); return; }
+
+  const playingish = state === 'playing' || state === 'harvest';
+  const p = state === 'playing' ? 1 - timeLeft / RUN_SECONDS : (state === 'harvest' ? 1 : 0.15);
+  const [c1, c2] = bgColors(p, t);
+  const grad = ctx.createLinearGradient(0, 0, 0, H);
+  grad.addColorStop(0, c1);
+  grad.addColorStop(1, c2);
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, W, H);
+
+  // Wind streaks
+  ctx.lineWidth = 1;
+  for (const s of windStreaks) {
+    const a = flowAngle(s.x, s.y, t);
+    s.px = s.x; s.py = s.y;
+    s.x += Math.cos(a) * 2.3;
+    s.y += Math.sin(a) * 1.6 + 0.7;
+    s.life += 0.008;
+    if (s.x < -10 || s.x > W + 10 || s.y > H + 10 || s.y < -10 || s.life > 1) {
+      s.x = rnd(0, W); s.y = rnd(-20, H); s.life = 0;
+      continue;
+    }
+    const al = Math.sin(s.life * Math.PI) * 0.22;
+    ctx.strokeStyle = 'rgba(255, 240, 255, ' + al + ')';
+    ctx.beginPath();
+    ctx.moveTo(s.px, s.py);
+    ctx.lineTo(s.x, s.y);
+    ctx.stroke();
+  }
+
+  ctx.globalCompositeOperation = 'lighter';
+
+  // Aurora ribbons for the frozen biome
+  if (BIOMES[saved.biome].aurora && playingish) {
+    for (let k = 0; k < 2; k++) {
+      ctx.beginPath();
+      const baseY = H * (0.14 + k * 0.09);
+      for (let x = 0; x <= W; x += 14) {
+        const y = baseY + Math.sin(x * 0.012 + t * (0.5 + k * 0.3) + k * 2) * 26;
+        if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.strokeStyle = k === 0 ? 'rgba(120, 255, 200, 0.10)' : 'rgba(150, 200, 255, 0.08)';
+      ctx.lineWidth = 26 - k * 8;
+      ctx.stroke();
+      ctx.lineWidth = 1;
+    }
+  }
+
+  for (const B of blooms) drawFlower(B);
+
+  for (const b of bursts) {
+    let col;
+    if (b.kind === 'g') col = 'rgba(255, 215, 130, ' + (b.life * 0.9) + ')';
+    else if (b.kind === 'm') col = 'rgba(180, 240, 255, ' + (b.life * 0.9) + ')';
+    else col = 'hsla(' + b.hue + ', 90%, 78%, ' + (b.life * 0.8) + ')';
+    ctx.fillStyle = col;
+    ctx.beginPath();
+    ctx.arc(b.x, b.y, 2.2 * b.life + 0.6, 0, TAU);
+    ctx.fill();
+  }
+
+  // Lights (playing only)
+  if (state === 'playing') {
+    const biomeLight = BIOMES[saved.biome].light;
+    for (const L of lights) {
+      const pulse = 0.75 + 0.25 * Math.sin(t * 4 + L.phase);
+      const R = L.r * 3.4 * pulse;
+      const g = ctx.createRadialGradient(L.x, L.y, 0, L.x, L.y, R);
+      if (L.kind === 'g') {
+        g.addColorStop(0, 'rgba(255, 226, 150, 0.95)');
+        g.addColorStop(0.4, 'rgba(255, 195, 95, 0.35)');
+        g.addColorStop(1, 'rgba(255, 195, 95, 0)');
+      } else if (L.kind === 'm') {
+        g.addColorStop(0, 'rgba(210, 245, 255, 0.95)');
+        g.addColorStop(0.4, 'rgba(150, 220, 255, 0.4)');
+        g.addColorStop(1, 'rgba(150, 220, 255, 0)');
+      } else {
+        g.addColorStop(0, 'rgba(' + biomeLight + ', 0.9)');
+        g.addColorStop(0.4, 'rgba(' + biomeLight + ', 0.28)');
+        g.addColorStop(1, 'rgba(' + biomeLight + ', 0)');
+      }
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.arc(L.x, L.y, R, 0, TAU);
+      ctx.fill();
+      ctx.fillStyle = L.kind === 'g' ? '#fff3cf' : L.kind === 'm' ? '#e8fbff' : '#ffffff';
+      ctx.beginPath();
+      ctx.arc(L.x, L.y, L.r * 0.45 * pulse + 1.5, 0, TAU);
+      ctx.fill();
+    }
+  }
+
+  // Harvest island glow
+  if (state === 'harvest') {
+    const e = clamp((nowS() - harvestStart) / 0.5, 0, 1);
+    const g = ctx.createRadialGradient(harvestX, harvestY + 18, 0, harvestX, harvestY + 18, W * 0.3);
+    g.addColorStop(0, 'rgba(170, 200, 255, ' + (0.35 * e) + ')');
+    g.addColorStop(1, 'rgba(170, 200, 255, 0)');
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.ellipse(harvestX, harvestY + 18, W * 0.3, H * 0.08, 0, 0, TAU);
+    ctx.fill();
+  }
+
+  // Seed
+  if (state === 'playing') {
+    for (let i = 0; i < seed.trail.length; i++) {
+      const q = seed.trail[i];
+      const f = i / seed.trail.length;
+      ctx.fillStyle = 'rgba(255, 235, 255, ' + (f * 0.35) + ')';
+      ctx.beginPath();
+      ctx.arc(q.x, q.y, 1 + f * 4.5, 0, TAU);
+      ctx.fill();
+    }
+    const g = ctx.createRadialGradient(seed.x, seed.y, 0, seed.x, seed.y, 34);
+    g.addColorStop(0, 'rgba(255, 250, 255, 0.95)');
+    g.addColorStop(0.35, 'rgba(255, 205, 250, 0.4)');
+    g.addColorStop(1, 'rgba(255, 205, 250, 0)');
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.arc(seed.x, seed.y, 34, 0, TAU);
+    ctx.fill();
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath();
+    ctx.arc(seed.x, seed.y, 5.5, 0, TAU);
+    ctx.fill();
+  }
+
+  ctx.globalCompositeOperation = 'source-over';
+}
+
+function drawFlower(B) {
+  const a = clamp((nowS() - B.born) * 2, 0, 1);
+  ctx.save();
+  ctx.translate(B.x, B.y);
+  ctx.rotate(B.rot);
+  let petal, center;
+  if (B.moon) {
+    petal = 'hsla(195, 50%, 84%, ' + (0.55 * a) + ')';
+    center = 'rgba(235, 252, 255, ' + (0.95 * a) + ')';
+  } else if (B.golden) {
+    petal = 'hsla(46, 95%, 72%, ' + (0.5 * a) + ')';
+    center = 'rgba(255, 240, 190, ' + (0.95 * a) + ')';
+  } else {
+    petal = 'hsla(' + B.hue + ', 80%, 74%, ' + (0.5 * a) + ')';
+    center = 'hsla(' + ((B.hue + 40) % 360) + ', 90%, 88%, ' + (0.9 * a) + ')';
+  }
+  for (let i = 0; i < B.petals; i++) {
+    const ang = (i / B.petals) * TAU;
+    ctx.save();
+    ctx.rotate(ang);
+    ctx.fillStyle = petal;
+    ctx.beginPath();
+    ctx.ellipse(B.size * 0.62, 0, B.size * 0.62, B.size * 0.3, 0, 0, TAU);
+    ctx.fill();
+    ctx.restore();
+  }
+  ctx.fillStyle = center;
+  ctx.beginPath();
+  ctx.arc(0, 0, B.size * 0.3, 0, TAU);
+  ctx.fill();
+  ctx.restore();
 }
 
 function drawGarden(t) {
@@ -592,7 +1186,6 @@ function drawGarden(t) {
   const rx = Math.min(W * 0.4, 240), ry = Math.min(H * 0.15, 135);
   const bob = Math.sin(t * 0.6) * 4;
 
-  // Under-glow beneath the floating island
   const ug = ctx.createRadialGradient(cx, cy + ry * 1.7 + bob, 0, cx, cy + ry * 1.7 + bob, rx * 0.9);
   ug.addColorStop(0, 'rgba(120, 150, 255, 0.16)');
   ug.addColorStop(1, 'rgba(120, 150, 255, 0)');
@@ -601,7 +1194,6 @@ function drawGarden(t) {
   ctx.ellipse(cx, cy + ry * 1.7 + bob, rx * 0.9, ry * 0.5, 0, 0, TAU);
   ctx.fill();
 
-  // Island mound
   ctx.save();
   ctx.translate(0, bob);
   const ig = ctx.createLinearGradient(0, cy - ry, 0, cy + ry * 1.4);
@@ -637,227 +1229,6 @@ function drawGarden(t) {
     ctx.fill();
   }
   ctx.globalCompositeOperation = 'source-over';
-  ctx.restore();
-}
-
-// ---------- Update ----------
-let lastT = nowS();
-let spawnTimer = 0;
-
-function update(dt, t) {
-  if (state !== 'playing') return;
-
-  timeLeft -= dt;
-  if (timeLeft <= 0) { timeLeft = 0; endRun(); return; }
-  hudTime.textContent = String(Math.ceil(timeLeft));
-
-  // Steering: seed seeks the finger softly, wind pushes always
-  const wa = flowAngle(seed.x, seed.y, t);
-  const windPow = 34;
-  let ax = Math.cos(wa) * windPow;
-  let ay = Math.sin(wa) * windPow * 0.7 - 6; // slight lift
-
-  if (pointer.active) {
-    const dx = pointer.x - seed.x;
-    const dy = pointer.y - seed.y;
-    const d = Math.hypot(dx, dy) || 1;
-    const pull = clamp(d * 3.2, 0, 340);
-    ax += (dx / d) * pull;
-    ay += (dy / d) * pull;
-  }
-
-  seed.vx += ax * dt;
-  seed.vy += ay * dt;
-  const damp = Math.pow(0.32, dt);
-  seed.vx *= damp; seed.vy *= damp;
-  seed.x += seed.vx * dt * 5.7;
-  seed.y += seed.vy * dt * 5.7;
-
-  // Soft edges
-  const m = 14;
-  if (seed.x < m) { seed.x = m; seed.vx = Math.abs(seed.vx) * 0.4; }
-  if (seed.x > W - m) { seed.x = W - m; seed.vx = -Math.abs(seed.vx) * 0.4; }
-  if (seed.y < m) { seed.y = m; seed.vy = Math.abs(seed.vy) * 0.4; }
-  if (seed.y > H - m) { seed.y = H - m; seed.vy = -Math.abs(seed.vy) * 0.4; }
-
-  seed.trail.push({ x: seed.x, y: seed.y });
-  if (seed.trail.length > 26) seed.trail.shift();
-
-  // Combo decay
-  if (t - lastCollect > 2.5 && combo > 1) {
-    combo = 1;
-    comboEl.classList.remove('visible');
-  }
-
-  // Lights
-  spawnTimer -= dt;
-  if (spawnTimer <= 0 && lights.length < 11) {
-    spawnLight(false);
-    spawnTimer = rnd(0.35, 0.9);
-  }
-  for (let i = lights.length - 1; i >= 0; i--) {
-    const L = lights[i];
-    const a = flowAngle(L.x, L.y, t);
-    L.x += Math.cos(a) * L.drift * dt * 26;
-    L.y += (Math.sin(a) * 0.5 + 0.55) * L.drift * dt * 30;
-    if (L.y > H + 40 || L.x < -40 || L.x > W + 40) { lights.splice(i, 1); continue; }
-    const d = Math.hypot(L.x - seed.x, L.y - seed.y);
-    if (d < L.r + 17) {
-      lights.splice(i, 1);
-      if (t - lastCollect <= 2.5) combo = Math.min(combo + 1, 5);
-      lastCollect = t;
-      const gain = (L.golden ? 30 : 10) * combo;
-      score += gain;
-      flowers += 1;
-      if (L.golden) goldens += 1;
-      hudScore.textContent = String(score);
-      if (combo > 1) {
-        comboEl.textContent = 'CHAIN x' + combo;
-        comboEl.classList.add('visible');
-      }
-      makeBloom(L.x, L.y, L.golden);
-      note(noteStep++, L.golden);
-      if (navigator.vibrate) navigator.vibrate(L.golden ? 28 : 12);
-    }
-  }
-
-  // Blooms grow, drift down slowly like planted memories
-  for (const B of blooms) {
-    B.size = lerp(B.size, B.target, 1 - Math.pow(0.02, dt));
-    B.rot += B.spin * dt;
-    B.y += 5 * dt;
-  }
-
-  // Bursts
-  for (let i = bursts.length - 1; i >= 0; i--) {
-    const p = bursts[i];
-    p.x += p.vx; p.y += p.vy;
-    p.vx *= 0.96; p.vy *= 0.96;
-    p.life -= dt * 1.4;
-    if (p.life <= 0) bursts.splice(i, 1);
-  }
-}
-
-// ---------- Draw ----------
-function draw(t) {
-  if (state === 'garden') { drawGarden(t); return; }
-  const p = state === 'playing' ? 1 - timeLeft / RUN_SECONDS : 0.15;
-  const [c1, c2] = bgColors(p, t);
-  const grad = ctx.createLinearGradient(0, 0, 0, H);
-  grad.addColorStop(0, c1);
-  grad.addColorStop(1, c2);
-  ctx.fillStyle = grad;
-  ctx.fillRect(0, 0, W, H);
-
-  // Wind streaks
-  ctx.lineWidth = 1;
-  for (const s of windStreaks) {
-    const a = flowAngle(s.x, s.y, t);
-    s.px = s.x; s.py = s.y;
-    s.x += Math.cos(a) * 2.3;
-    s.y += Math.sin(a) * 1.6 + 0.7;
-    s.life += 0.008;
-    if (s.x < -10 || s.x > W + 10 || s.y > H + 10 || s.y < -10 || s.life > 1) {
-      s.x = rnd(0, W); s.y = rnd(-20, H); s.life = 0;
-      continue;
-    }
-    const al = Math.sin(s.life * Math.PI) * 0.22;
-    ctx.strokeStyle = `rgba(255, 240, 255, ${al})`;
-    ctx.beginPath();
-    ctx.moveTo(s.px, s.py);
-    ctx.lineTo(s.x, s.y);
-    ctx.stroke();
-  }
-
-  ctx.globalCompositeOperation = 'lighter';
-
-  // Blooms
-  for (const B of blooms) drawFlower(B);
-
-  // Bursts
-  for (const b of bursts) {
-    ctx.fillStyle = b.golden
-      ? `rgba(255, 215, 130, ${b.life * 0.9})`
-      : `hsla(${b.hue}, 90%, 78%, ${b.life * 0.8})`;
-    ctx.beginPath();
-    ctx.arc(b.x, b.y, 2.2 * b.life + 0.6, 0, TAU);
-    ctx.fill();
-  }
-
-  // Lights
-  for (const L of lights) {
-    const pulse = 0.75 + 0.25 * Math.sin(t * 4 + L.phase);
-    const R = L.r * 3.4 * pulse;
-    const g = ctx.createRadialGradient(L.x, L.y, 0, L.x, L.y, R);
-    if (L.golden) {
-      g.addColorStop(0, 'rgba(255, 226, 150, 0.95)');
-      g.addColorStop(0.4, 'rgba(255, 195, 95, 0.35)');
-      g.addColorStop(1, 'rgba(255, 195, 95, 0)');
-    } else {
-      g.addColorStop(0, 'rgba(235, 245, 255, 0.9)');
-      g.addColorStop(0.4, 'rgba(190, 215, 255, 0.3)');
-      g.addColorStop(1, 'rgba(190, 215, 255, 0)');
-    }
-    ctx.fillStyle = g;
-    ctx.beginPath();
-    ctx.arc(L.x, L.y, R, 0, TAU);
-    ctx.fill();
-    ctx.fillStyle = L.golden ? '#fff3cf' : '#ffffff';
-    ctx.beginPath();
-    ctx.arc(L.x, L.y, L.r * 0.45 * pulse + 1.5, 0, TAU);
-    ctx.fill();
-  }
-
-  // Seed trail + body (only while playing)
-  if (state === 'playing') {
-    for (let i = 0; i < seed.trail.length; i++) {
-      const q = seed.trail[i];
-      const f = i / seed.trail.length;
-      ctx.fillStyle = `rgba(255, 235, 255, ${f * 0.35})`;
-      ctx.beginPath();
-      ctx.arc(q.x, q.y, 1 + f * 4.5, 0, TAU);
-      ctx.fill();
-    }
-    const g = ctx.createRadialGradient(seed.x, seed.y, 0, seed.x, seed.y, 34);
-    g.addColorStop(0, 'rgba(255, 250, 255, 0.95)');
-    g.addColorStop(0.35, 'rgba(255, 205, 250, 0.4)');
-    g.addColorStop(1, 'rgba(255, 205, 250, 0)');
-    ctx.fillStyle = g;
-    ctx.beginPath();
-    ctx.arc(seed.x, seed.y, 34, 0, TAU);
-    ctx.fill();
-    ctx.fillStyle = '#ffffff';
-    ctx.beginPath();
-    ctx.arc(seed.x, seed.y, 5.5, 0, TAU);
-    ctx.fill();
-  }
-
-  ctx.globalCompositeOperation = 'source-over';
-}
-
-function drawFlower(B) {
-  const a = clamp((nowS() - B.born) * 2, 0, 1);
-  ctx.save();
-  ctx.translate(B.x, B.y);
-  ctx.rotate(B.rot);
-  const sat = B.golden ? 95 : 80;
-  const lit = B.golden ? 72 : 74;
-  for (let i = 0; i < B.petals; i++) {
-    const ang = (i / B.petals) * TAU;
-    ctx.save();
-    ctx.rotate(ang);
-    ctx.fillStyle = `hsla(${B.hue}, ${sat}%, ${lit}%, ${0.5 * a})`;
-    ctx.beginPath();
-    ctx.ellipse(B.size * 0.62, 0, B.size * 0.62, B.size * 0.3, 0, 0, TAU);
-    ctx.fill();
-    ctx.restore();
-  }
-  ctx.fillStyle = B.golden
-    ? `rgba(255, 240, 190, ${0.95 * a})`
-    : `hsla(${(B.hue + 40) % 360}, 90%, 88%, ${0.9 * a})`;
-  ctx.beginPath();
-  ctx.arc(0, 0, B.size * 0.3, 0, TAU);
-  ctx.fill();
   ctx.restore();
 }
 
