@@ -138,6 +138,26 @@
   }
   #combo.visible { opacity: 1; }
   .newflower { color: #ffd98a; }
+  .gold { color: #ffd98a; text-shadow: 0 0 14px rgba(255, 210, 120, 0.6); }
+  .menu-btn { margin-top: 36px; padding: 13px 44px; font-size: 13px; }
+  #garden.ui {
+    justify-content: space-between;
+    padding: calc(34px + env(safe-area-inset-top)) 0 calc(30px + env(safe-area-inset-bottom));
+  }
+  .garden-title {
+    font-size: 19px;
+    font-weight: 200;
+    letter-spacing: 0.34em;
+    text-indent: 0.34em;
+    text-shadow: 0 0 22px rgba(200, 220, 255, 0.5);
+  }
+  .garden-counts {
+    margin-top: 10px;
+    font-size: 13px;
+    letter-spacing: 0.12em;
+    opacity: 0.8;
+    font-weight: 300;
+  }
 </style>
 </head>
 <body>
@@ -153,7 +173,16 @@
   <div class="title">DRIFT BLOOM</div>
   <div class="tagline">EVERY RUN GROWS YOUR GARDEN</div>
   <div class="garden-line" id="gardenStats"></div>
+  <button class="btn menu-btn" id="gardenBtn">GARDEN</button>
   <div class="hint">TOUCH AND HOLD TO DRIFT</div>
+</div>
+
+<div id="garden" class="ui">
+  <div>
+    <div class="garden-title">YOUR GARDEN</div>
+    <div class="garden-counts" id="gardenCounts"></div>
+  </div>
+  <button class="btn" id="backBtn">BACK</button>
 </div>
 
 <div id="end" class="ui">
@@ -182,7 +211,10 @@ function resize() {
   canvas.style.height = H + 'px';
   ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
 }
-window.addEventListener('resize', resize);
+window.addEventListener('resize', () => {
+  resize();
+  if (typeof state !== 'undefined' && state === 'garden') buildGarden();
+});
 resize();
 
 // ---------- Persistent garden ----------
@@ -201,6 +233,18 @@ saved.garden = saved.garden || 0;
 saved.golden = saved.golden || 0;
 saved.best = saved.best || 0;
 saved.runs = saved.runs || 0;
+if (!Array.isArray(saved.flowers)) {
+  saved.flowers = [];
+  const n = Math.min(saved.garden, 400);
+  for (let i = 0; i < n; i++) {
+    const g = i < saved.golden;
+    saved.flowers.push({
+      h: g ? 46 : Math.floor(Math.random() * 360),
+      g: g ? 1 : 0,
+      s: Math.round(g ? 20 + Math.random() * 6 : 13 + Math.random() * 6)
+    });
+  }
+}
 
 // ---------- Audio (reactive pentatonic) ----------
 let AC = null, master = null;
@@ -372,6 +416,7 @@ function nowS() { return performance.now() / 1000; }
 const $ = id => document.getElementById(id);
 const menuEl = $('menu'), endEl = $('end'), hudEl = $('hud');
 const hudScore = $('hudScore'), hudTime = $('hudTime'), comboEl = $('combo');
+const gardenEl = $('garden'), gardenCounts = $('gardenCounts');
 
 function refreshGardenStats() {
   $('gardenStats').innerHTML =
@@ -421,6 +466,14 @@ $('againBtn').addEventListener('click', (e) => {
   startRun();
 });
 
+const gardenBtn = $('gardenBtn'), backBtn = $('backBtn');
+gardenBtn.addEventListener('touchstart', (e) => { e.stopPropagation(); e.preventDefault(); initAudio(); enterGarden(); }, { passive: false });
+gardenBtn.addEventListener('mousedown', (e) => { e.stopPropagation(); });
+gardenBtn.addEventListener('click', (e) => { e.stopPropagation(); enterGarden(); });
+backBtn.addEventListener('touchstart', (e) => { e.stopPropagation(); e.preventDefault(); exitGarden(); }, { passive: false });
+backBtn.addEventListener('mousedown', (e) => { e.stopPropagation(); });
+backBtn.addEventListener('click', (e) => { e.stopPropagation(); exitGarden(); });
+
 // ---------- Run control ----------
 function startRun() {
   state = 'playing';
@@ -445,6 +498,10 @@ function endRun() {
   comboEl.classList.remove('visible');
   saved.garden += flowers;
   saved.golden += goldens;
+  for (const B of blooms) {
+    saved.flowers.push({ h: Math.round(B.hue), g: B.golden ? 1 : 0, s: Math.round(B.target) });
+  }
+  if (saved.flowers.length > 400) saved.flowers = saved.flowers.slice(-400);
   saved.runs += 1;
   if (score > saved.best) saved.best = score;
   store.save(saved);
@@ -456,6 +513,131 @@ function endRun() {
     `<br><span class="best">BEST &nbsp;${saved.best}</span>`;
   refreshGardenStats();
   endEl.classList.add('visible');
+}
+
+// ---------- Garden view ----------
+let gardenFlowers = [], gardenStars = [], gardenFlies = [];
+
+function mulberry32(a) {
+  return function () {
+    a |= 0; a = a + 0x6D2B79F5 | 0;
+    let t = Math.imul(a ^ a >>> 15, 1 | a);
+    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+    return ((t ^ t >>> 14) >>> 0) / 4294967296;
+  };
+}
+
+function buildGarden() {
+  gardenFlowers = [];
+  const cx = W / 2, cy = H * 0.56;
+  const rx = Math.min(W * 0.4, 240), ry = Math.min(H * 0.15, 135);
+  const list = saved.flowers.slice(-280);
+  for (let i = 0; i < list.length; i++) {
+    const f = list[i];
+    const r = mulberry32(i * 7919 + 13);
+    const a = r() * TAU, rad = Math.sqrt(r());
+    gardenFlowers.push({
+      x: cx + Math.cos(a) * rx * rad,
+      y: cy + Math.sin(a) * ry * rad,
+      hue: f.h, golden: !!f.g,
+      petals: f.g ? 8 : 5 + Math.floor(r() * 3),
+      size: f.s, target: f.s,
+      rot0: r() * TAU, rot: 0, spin: 0, born: 0, idx: i
+    });
+  }
+  gardenFlowers.sort((p, q) => p.y - q.y);
+  gardenStars = [];
+  for (let i = 0; i < 70; i++) {
+    const r = mulberry32(i * 331 + 7);
+    gardenStars.push({ x: r() * W, y: r() * H * 0.5, ph: r() * TAU, s: 0.6 + r() * 1.4 });
+  }
+  gardenFlies = [];
+  for (let i = 0; i < 10; i++) {
+    gardenFlies.push({ x: rnd(cx - rx, cx + rx), y: rnd(cy - ry * 2.4, cy), ph: rnd(0, TAU) });
+  }
+  gardenCounts.innerHTML = saved.garden + ' FLOWERS' +
+    (saved.golden ? ' &nbsp;&middot;&nbsp; <span class="gold">' + saved.golden + ' GOLDEN</span>' : '');
+}
+
+function enterGarden() {
+  state = 'garden';
+  buildGarden();
+  menuEl.classList.remove('visible');
+  gardenEl.classList.add('visible');
+}
+
+function exitGarden() {
+  state = 'menu';
+  gardenEl.classList.remove('visible');
+  refreshGardenStats();
+  menuEl.classList.add('visible');
+}
+
+function drawGarden(t) {
+  const grad = ctx.createLinearGradient(0, 0, 0, H);
+  grad.addColorStop(0, 'hsl(254 52% 13%)');
+  grad.addColorStop(1, 'hsl(232 62% 6%)');
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, W, H);
+
+  for (const s of gardenStars) {
+    const a = 0.25 + 0.55 * (0.5 + 0.5 * Math.sin(t * 1.3 + s.ph));
+    ctx.fillStyle = 'rgba(225, 235, 255, ' + a + ')';
+    ctx.beginPath();
+    ctx.arc(s.x, s.y, s.s, 0, TAU);
+    ctx.fill();
+  }
+
+  const cx = W / 2, cy = H * 0.56;
+  const rx = Math.min(W * 0.4, 240), ry = Math.min(H * 0.15, 135);
+  const bob = Math.sin(t * 0.6) * 4;
+
+  // Under-glow beneath the floating island
+  const ug = ctx.createRadialGradient(cx, cy + ry * 1.7 + bob, 0, cx, cy + ry * 1.7 + bob, rx * 0.9);
+  ug.addColorStop(0, 'rgba(120, 150, 255, 0.16)');
+  ug.addColorStop(1, 'rgba(120, 150, 255, 0)');
+  ctx.fillStyle = ug;
+  ctx.beginPath();
+  ctx.ellipse(cx, cy + ry * 1.7 + bob, rx * 0.9, ry * 0.5, 0, 0, TAU);
+  ctx.fill();
+
+  // Island mound
+  ctx.save();
+  ctx.translate(0, bob);
+  const ig = ctx.createLinearGradient(0, cy - ry, 0, cy + ry * 1.4);
+  ig.addColorStop(0, 'hsl(196 38% 26%)');
+  ig.addColorStop(1, 'hsl(248 45% 14%)');
+  ctx.fillStyle = ig;
+  ctx.beginPath();
+  ctx.ellipse(cx, cy + 6, rx * 1.12, ry * 1.2, 0, 0, TAU);
+  ctx.fill();
+  const top = ctx.createLinearGradient(0, cy - ry, 0, cy + ry);
+  top.addColorStop(0, 'hsl(180 40% 32%)');
+  top.addColorStop(1, 'hsl(220 40% 20%)');
+  ctx.fillStyle = top;
+  ctx.beginPath();
+  ctx.ellipse(cx, cy, rx * 1.06, ry * 1.05, 0, 0, TAU);
+  ctx.fill();
+
+  ctx.globalCompositeOperation = 'lighter';
+  for (const B of gardenFlowers) {
+    B.rot = B.rot0 + Math.sin(t * 0.9 + B.idx * 0.7) * 0.07;
+    drawFlower(B);
+  }
+  for (const f of gardenFlies) {
+    const fx = f.x + Math.sin(t * 0.5 + f.ph) * 26 + Math.sin(t * 1.7 + f.ph * 2) * 8;
+    const fy = f.y + Math.cos(t * 0.4 + f.ph) * 16;
+    const a = 0.35 + 0.45 * (0.5 + 0.5 * Math.sin(t * 2.2 + f.ph));
+    const g = ctx.createRadialGradient(fx, fy, 0, fx, fy, 9);
+    g.addColorStop(0, 'rgba(255, 235, 160, ' + a + ')');
+    g.addColorStop(1, 'rgba(255, 235, 160, 0)');
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.arc(fx, fy, 9, 0, TAU);
+    ctx.fill();
+  }
+  ctx.globalCompositeOperation = 'source-over';
+  ctx.restore();
 }
 
 // ---------- Update ----------
@@ -558,6 +740,7 @@ function update(dt, t) {
 
 // ---------- Draw ----------
 function draw(t) {
+  if (state === 'garden') { drawGarden(t); return; }
   const p = state === 'playing' ? 1 - timeLeft / RUN_SECONDS : 0.15;
   const [c1, c2] = bgColors(p, t);
   const grad = ctx.createLinearGradient(0, 0, 0, H);
