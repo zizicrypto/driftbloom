@@ -236,9 +236,12 @@ function padDrone() {
 }
 
 function note(stepIndex, golden) {
-  if (!AC || AC.state !== 'running') return;
+  if (!AC) return;
+  if (AC.state === 'suspended') { AC.resume(); }
+  if (AC.state !== 'running') return;
   const t = AC.currentTime;
-  const semis = PENTA[stepIndex % PENTA.length] + 12 * Math.floor(stepIndex / PENTA.length);
+  const w = stepIndex % (PENTA.length * 2);
+  const semis = PENTA[w % PENTA.length] + 12 * Math.floor(w / PENTA.length);
   const f = BASE_FREQ * Math.pow(2, semis / 12);
   const o = AC.createOscillator();
   o.type = golden ? 'triangle' : 'sine';
@@ -485,8 +488,8 @@ function update(dt, t) {
   seed.vy += ay * dt;
   const damp = Math.pow(0.32, dt);
   seed.vx *= damp; seed.vy *= damp;
-  seed.x += seed.vx * dt * 6.2;
-  seed.y += seed.vy * dt * 6.2;
+  seed.x += seed.vx * dt * 5.7;
+  seed.y += seed.vy * dt * 5.7;
 
   // Soft edges
   const m = 14;
